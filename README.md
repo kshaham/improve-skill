@@ -1,42 +1,39 @@
-# /improve
+<h1 align="center">/improve</h1>
 
-**Point an AI coding assistant at your repository, tell it how long to work, and come back
-to verified commits.** `/improve` runs inside **Claude Code** or **Codex** and keeps
-improving a codebase for the duration you ask for, from ninety minutes to a three-day
-weekend. It asks what you care about, finds concrete problems, fixes them one at a time
-behind your test suite, and never marks anything done that it could not prove. A local
-board shows every task, lets you steer, and tells you at a glance whether the run is
-healthy.
+<p align="center"><strong>Give Claude Code or Codex a repo, a deadline, and a job to do.</strong><br>
+Choose what needs attention. Follow the work on a local board and review each commit alongside the checks that earned it.</p>
 
-```text
-Claude Code:  /improve 4h
-Codex:        $improve 90m ~/Code/api
-```
+<p align="center">
+  <a href="#installation">Install</a> · <a href="#first-run">First run</a> · <a href="#the-board">Screenshots</a> · <a href="#troubleshooting">Troubleshooting</a> · <a href="#documentation">Docs</a>
+</p>
 
-[Get started](#get-started-in-five-minutes) · [What you get](#what-you-get) ·
-[The board](#the-board) · [Long unattended runs](#long-unattended-runs) ·
-[How it works](#how-a-run-works) · [Improve-max](#improve-max) · [Docs](#documentation)
+<p align="center">
+  <a href="https://github.com/kshaham/improve-skill/actions/workflows/tests.yml"><img alt="Test workflow status" src="https://github.com/kshaham/improve-skill/actions/workflows/tests.yml/badge.svg"></a>
+  <img alt="Python 3.9 or later" src="https://img.shields.io/badge/Python-3.9%2B-3776AB">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
 
-## What you get
+<p align="center">
+  <a href="docs/screenshots/README.md"><img src="docs/screenshots/board-tour.gif" width="900" alt="Three board views showing the task queue, focus controls, and completed work"></a><br>
+  <sub>From the project’s own ledger. Task positions and the deadline were staged for the screenshots.
+  <a href="#the-board">View the stills below.</a></sub>
+</p>
 
-| Capability | What it means |
-| --- | --- |
-| **Your priorities, not the model's** | Ten short intake questions become an ordered focus plan before the clock starts. Features, UI, assets, performance, bugs, security, and quality can all be in scope. |
-| **Proof, not vibes** | Every change runs the repository's own gates, a mutation check that makes the test go red, and an adversarial counter-scenario. Unverified work is reverted and recorded as rejected, with the evidence. |
-| **It does not stop early** | An empty backlog triggers a deeper search. Setbacks block one task, never the run. The daemon repairs bad state, survives crashes, parks and retries when the environment misbehaves, and only the deadline ends the run normally. |
-| **A board you can steer from** | Columns, history, run health with live heartbeat and cycle ages, notifications, journal and log viewers, voice commands, phone layout, dark mode. Add tasks, change priorities, approve proposals, pause, resume, or stop. |
-| **Token-frugal tooling** | Every helper the agent calls answers in TOON (Token-Oriented Object Notation): one header, one row per record. Graph answers are 19-49% smaller than compact JSON and about half the indented JSON they replaced; the ranked backlog view is about 72% smaller than reading the raw ledger. Long answers take a token budget and say what they left out. Storage stays JSON. |
-| **Memory across runs** | A knowledge graph of files, tasks, gates, blockers, and recorded lessons that the skill queries before each task and maintains on its own, keeping a history and a write journal so nothing is lost, even when the store is damaged. It knows when the code behind a note has changed, when two notes contradict each other, which advice recent work confirmed, and follows renamed files. |
-| **Code awareness** | A standard-library code layer answers "what depends on this?" with the line that uses it, for one file, one function, or the whole uncommitted diff (`impact --changed`), and names the tests that reach the change so they run first (`tests-for`). Python is read with `ast` and Python's own scoping rules (instance, inherited, and `super()` calls; never a guess); JavaScript/TypeScript imports and calls, and Go, Java, Kotlin, Ruby, and C/C++ imports are read too. It also searches code by identifier words, lists import cycles, groups files into modules, and writes a Markdown or GraphML report. |
-| **Safe by default** | Never touches `main`, never pushes, never weakens a test, never bumps a dependency or installs tooling, never reads secrets, and strips anything that looks like a credential from what it records. Explicit authorization is remembered and honored within its scope. |
+<a id="what-you-get"></a>
 
-## Get started in five minutes
+## Features
 
-### 1. Install
+- **Set the priorities.** Tell the assistant which bugs, screens, or slow paths matter and what to leave alone. Your answers guide the next round of discovery when the queue runs out.
+- **Review the evidence.** A task records the failure, the change, the tests, and the commit. The assistant checks that undoing the fix makes the test fail and tries a case that could disprove it.
+- **Steer a run from your browser.** Move a task up the queue, approve a proposal, pause the run, or open the history to see why an idea was rejected.
+- **Pick up after an interruption.** A background supervisor can restart a crashed cycle against the saved deadline. The board shows when it is working, waiting for an account limit, or blocked.
+- **Carry knowledge into the next run.** The project keeps a searchable history of decisions, dependencies, and tests that reach changed code. The assistant can query just the records it needs. [Knowledge graph guide](references/knowledge-graph.md)
 
-You need **Git and Python 3.9+** on macOS or Linux. Background runs also need the
-assistant's authenticated CLI (`claude` or `codex`). The board needs nothing else: no npm,
-no account, no network.
+<a id="get-started-in-five-minutes"></a>
+
+## Installation
+
+You need Git and Python 3.9 or later on macOS or Linux. For unattended runs, install and authenticate the CLI for the assistant you plan to use. The local board runs on the Python standard library.
 
 Clone once and link the skill into each assistant you use:
 
@@ -61,106 +58,40 @@ installation per host so the skill does not appear twice. To update later:
 git -C "$HOME/Code/improve-skill" pull --ff-only
 ```
 
-### 2. Start a run
+## First run
 
-Open your repository in Claude Code or Codex with a clean working tree and invoke the skill
-with a duration. The path defaults to the current directory.
+Open the repository you want to improve with a clean working tree. Enter the command in your assistant:
 
-```text
-/improve 4h
-$improve 90m ~/Code/api
-```
+| Assistant | Example | Scope |
+| --- | --- | --- |
+| Claude Code | `/improve 4h` | Four hours in the current repo |
+| Codex | `$improve 90m ~/Code/api` | Ninety minutes in the specified repo |
 
-### 3. Answer ten questions
+Answer the ten intake questions in one message if you like. Name a priority, describe a result you can check, and call out anything the assistant should leave alone. The clock starts after intake.
 
-The skill asks what you want most, which features, screens, and assets matter, where it is
-slow, what is broken, what must stay untouched, and how you will judge success. Answer all
-ten in one message if you like; "none" and "use your judgment" are fine answers. The timer
-starts after the intake, and a resumed run never asks again.
-
-### 4. Open the board and let it work
-
-The skill prints a verified local URL, normally `http://127.0.0.1:8765`. The board shows
-the queue, the task in progress, blocked and proposed items, completed history with
-commits, and a run-health panel. Steer from the browser whenever you like; the skill
-applies your requests at its next checkpoint and records a response.
-
-Everything the run knows lives in the target repository's `.improve/` directory, which
-should stay out of version control. Review the result with the branch and commands the
-final report prints:
-
-```sh
-git log --oneline "$baseline_commit..improve/$date"
-```
+Open the local URL the assistant prints, usually `http://127.0.0.1:8765`. Select a task to inspect its evidence or change its priority. At the end, use the branch and review commands in the final report. Run state stays in the target repo’s `.improve/` directory, which should be excluded from version control.
 
 ## The board
 
-The board is a local web app served from `127.0.0.1`. It reads the run's ledgers directly,
-stays available after the run ends, and includes archived runs. Every codebase has its own
-board, knowledge graph, and wiki; when improve moves to another codebase, a page left open
-on an older board follows it there, and the sidebar links back.
+**Follow a task.** Open a card for its acceptance checks, files, and verification. Blocked cards record the reason and offer a retry once the blocker clears.
 
-![Local board showing the working columns, each with a status glyph, and task cards with their evidence](docs/screenshots/board.png)
+![Board with tasks grouped by status](docs/screenshots/board.png)
 
-**Work in progress.** Four working columns or a compact worklist; sort and filter by
-priority; select up to fifty tasks for a bulk priority change; open any task for its
-evidence, acceptance checks, verification, files, notes, and commits. Blocked tasks say
-who blocked them, why, and when, and offer a one-click **Retry** once the blocker is gone.
+**Change the focus.** Choose which categories the next round of discovery should cover and how much parallel work to allow.
 
-**Run health.** Engine, model, cycle, phase, deadline countdown from the server clock, and
-two live ages: time since the supervisor's heartbeat and time the current cycle has run
-against its limit, amber at 75% and red past it. Counters for quarantines, recoveries,
-crashes, and limit waits, a timeline of the last 24 cycles, and buttons for the hourly
-**Journal**, the **Daemon log** tail, and the **Quarantine** refs with their restore
-command. Turn on **Notify me** for a browser notification when the run halts, parks, waits
-for a usage limit, reaches its deadline, blocks a task, or answers a request.
+![Focus controls with improvement categories and a parallel-agent slider](docs/screenshots/focus.png)
 
-![Completed history showing compact task rows with areas, dates, and commit references](docs/screenshots/history.png)
+**Review the result.** History keeps completed and rejected tasks with their evidence. Use the commit reference to inspect a change in Git.
 
-**History and overview.** Completed and rejected work in searchable, paginated rows with
-commits. Totals by area, high-priority queue, pending requests, verified-task counts, and a
-browsable activity log, all exportable as JSON.
+![Completed task history with dates and commit references](docs/screenshots/history.png)
 
-![Run overview showing area totals, verification entry counts, and recorded task activity](docs/screenshots/overview.png)
+The [screenshot gallery](docs/screenshots/README.md) also includes the run overview and knowledge wiki. The [board guide](docs/board.md) covers run health, notifications, phone access, and voice controls.
 
-**Steering.** New tasks and guidance, priorities, proposal decisions, notes, per-area focus
-(prefer, normal, skip), twenty improvement-category tiles such as UI polish, security
-hardening, scaling, accessibility, or SEO, pause, resume, and stop. A **Work in parallel**
-switch with a 1 to 10 slider says how many subagents or workflow agents Claude Code or Codex
-may use for finding and reviewing work. Pending requests can be withdrawn. Drafts survive reloads; task links and views are bookmarkable.
+## How a run works
 
-![Focus areas with the Work in parallel slider set to five agents and four improvement categories chosen](docs/screenshots/focus.png)
-
-**Knowledge.** The Knowledge tab draws the cross-run graph: files, areas, tasks, gates,
-blockers, and recorded knowledge, on a deep-blue canvas. Show only the most important nodes or
-the most recently created, from the top 25 to the top 500; the most important nodes are drawn
-largest, and key knowledge glows gold. Search it, pin or correct knowledge, add your own
-decisions and conventions (the skill treats them as constraints), and watch it dream:
-inferring links with evidence, forgetting what went unused, and restoring on request. Notes
-whose code changed since, notes that contradict another, and blockers later work got past are
-marked; the tab lists failing files nobody has written about and the questions worth a look.
-Switch the tab to **Wiki** to read the knowledge wiki: the graph as pages (key knowledge,
-every note by kind, one page per area, topics dreaming discovered, what each session added or
-removed, what dreaming found), with a filter and a token-budgeted TOON form for agents. It is rebuilt only when a session finishes, so it never shifts under a running session.
-
-![Knowledge wiki overview with key knowledge, areas, and the page list beside it](docs/screenshots/wiki.png)
-
-**Phone and voice.** A phone layout with a bottom bar and swipeable columns, a dark theme
-that follows the system, and voice steering ("focus on security and skip docs", "new task:
-add offline mode, high priority", "pause the run"). For phone access put the board behind a
-private HTTPS tunnel and pass `--allow-host`.
-
-The screenshots are real captures of this repository's board. Open a board by hand for any
-repository with an improvement ledger:
-
-```sh
-improve_board="$HOME/Code/improve-skill/scripts/improve-board.sh"
-"$improve_board" --repo "$HOME/Code/my-app" --start      # prints the URL
-"$improve_board" --repo "$HOME/Code/my-app" --status --json
-"$improve_board" --repo "$HOME/Code/my-app" --stop       # the run keeps going
-```
-
-See the [board guide](docs/board.md) for every view, request type, and the service lifecycle.
+1. The assistant turns your intake into a focus plan, checks the baseline, and creates an `improve/<date>` branch.
+2. It finds a reproducible problem, works on one fix, and runs the repository’s checks. If the fix fails verification, it reverts the attempt and records why.
+3. It keeps looking for work until the deadline and writes an hourly report. By default, commits stay on the local branch for your review. [Workflow and boundaries](docs/workflow.md)
 
 ## Long unattended runs
 
@@ -183,58 +114,22 @@ nohup "$improve_daemon" --engine claude --repo "$improve_repo" --for 48h \
 "$improve_daemon" --repo "$improve_repo" --stop
 ```
 
-Use `--engine codex` from Codex. The daemon is built so that a 48 to 72 hour run reaches its
-deadline whatever happens along the way:
+For Codex, use `--engine codex`. The [runner guide](docs/running.md) covers resume, recovery, and what happens at the deadline.
 
-- **One task fails:** it is marked blocked with the reason and the next cycle moves on.
-- **The agent writes a bad field, damages a ledger, or leaves uncommitted changes:** the
-  state is repaired or restored, the changes are saved to a private quarantine ref, the
-  tree is reset, and the run continues. Build artifacts are removed and listed, never
-  committed, and never blamed on a task.
-- **The CLI crashes or hits a usage limit:** no task is blamed; limits get bounded
-  exponential backoff that survives restarts.
-- **Every breaker is exhausted:** the run parks, waits, resets, and tries again instead of
-  halting while time remains.
-- **The daemon process dies:** `--status` says `crashed`, a relaunch resumes with the same
-  deadline even with the dead cycle's edits in the tree, and `--supervise` does that for you
-  (also after `--resume`). Any agent process left behind is stopped and its edits are
-  quarantined first. A `--stop` sent while the daemon is down is honored by the next launch.
-- **The disk fills up, the laptop sleeps, or the clock jumps:** a full disk parks the run, a
-  cycle is stopped by the wall-clock deadline when the machine wakes, and small clock steps are
-  tolerated.
+## Troubleshooting
 
-By default a run ends only at its deadline, on your stop, when a cycle's uncommitted changes
-cannot be saved, when the final report pass modifies repository work, or when breakers are
-exhausted after the deadline.
-Opting out of resilience (`IMPROVE_PARK=0`, `IMPROVE_QUARANTINE=0`,
-`IMPROVE_MAX_WORKER_HALTS=0`, `IMPROVE_MAX_RECOVERIES=0`) turns the matching waits into halts.
-The [runner guide](docs/running.md#staying-productive-through-failures) lists every case and
-covers every option, environment variable, recovery command, and the state files.
+| What you see | What to check |
+| --- | --- |
+| The skill is missing or appears twice | Check the symlink in the host’s skills directory. Keep one installation per assistant and reload the host. |
+| The board URL won’t open | Use the URL printed at startup. Check `.improve/board.log` and the board helper’s `--status`. If the port is busy, restart the board with `--port 0`. |
+| The board is open but work seems to have stopped | Check the daemon’s `--status --json`. For an account limit, look at `retry_at`. For a parked run, check `last_error` and the journal. |
+| The daemon reports a crash | Relaunch the same command to resume the saved run. Use `--supervise` for automatic recovery. |
 
-## How a run works
-
-1. **Agree on outcomes.** The ten answers become an ordered focus plan with exclusions and
-   any explicit authorization you granted.
-2. **Establish the baseline.** Start the clock, discover the repository's gates (build,
-   tests, linters, scanners), confirm they are green, and create an `improve/<date>` branch.
-3. **Discover and rank.** Read-only finders look for concrete, evidenced problems in the
-   areas you prioritized; each finding carries a file, a line, and a failure scenario.
-4. **Fix and prove.** One item at a time: edit, run the gates, break the fix to confirm the
-   test catches it, run a counter-scenario, then commit with a message that says why.
-   Rejected ideas stay in the ledger with their evidence so they are not retried.
-5. **Report and continue.** An honest report every hour, then more discovery, escalating
-   from defects to coverage to structure to bounded refactors until the deadline.
-
-Hard boundaries by default: no edits to `main`, no pushes or pull requests, no deleted or
-weakened tests, no dependency, tooling, or schema changes, no secret files, no edits outside
-the target repository. See the [workflow guide](docs/workflow.md).
+[Full troubleshooting guide](docs/running.md#troubleshooting)
 
 ## Improve-max
 
-`improve-max` is the courageous variant for multi-day performance bets: rewriting a
-subsystem, replacing a framework, changing a data layout or wire format. It is a separate
-premium package and is not part of this repository. It installs beside this skill and shares
-its intake, state, daemon, and board.
+For multi-day work such as replacing a subsystem or changing a data format, `improve-max` is a separate premium package. It installs alongside this skill and shares its intake, board, and background runner.
 
 ## Documentation
 
