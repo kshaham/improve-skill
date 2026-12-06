@@ -33,30 +33,15 @@ Choose what needs attention. Follow the work on a local board and review each co
 
 ## Installation
 
-You need Git and Python 3.9 or later on macOS or Linux. For unattended runs, install and authenticate the CLI for the assistant you plan to use. The local board runs on the Python standard library.
-
-Clone once and link the skill into each assistant you use:
+On macOS or Linux with Git and Python 3.9+, paste this into your terminal:
 
 ```sh
-improve_checkout="$HOME/Code/improve-skill"
-git clone https://github.com/kshaham/improve-skill.git "$improve_checkout"
-
-for improve_skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
-  mkdir -p "$improve_skills_dir"
-  if [ -e "$improve_skills_dir/improve" ] || [ -L "$improve_skills_dir/improve" ]; then
-    printf 'Keeping existing installation: %s\n' "$improve_skills_dir/improve"
-  else
-    ln -s "$improve_checkout" "$improve_skills_dir/improve"
-  fi
-done
+curl -fsSL https://raw.githubusercontent.com/kshaham/improve-skill/main/install.py | python3 -
 ```
 
-Existing `~/.codex/skills` installations work too (tested with Codex CLI 0.160.0). Keep one
-installation per host so the skill does not appear twice. To update later:
+Open a new Claude Code or Codex session in your project. Type `/improve 4h` in Claude Code or `$improve 4h` in Codex.
 
-```sh
-git -C "$HOME/Code/improve-skill" pull --ff-only
-```
+The [installer](install.py) links both assistants to one checkout at `~/Code/improve-skill`. Run the same command to update. It preserves existing custom installations. For background runs, authenticate your assistant’s CLI first.
 
 ## First run
 
